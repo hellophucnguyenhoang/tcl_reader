@@ -1,4 +1,5 @@
 import asyncio
+import time
 from datetime import datetime
 
 from asyncua import Client, ua
@@ -12,12 +13,24 @@ DEVICE_NODE = "ns=2;s=Device_device-68"
 TARGET_TAG = "LeadTester"
 SUBSCRIPTION_INTERVAL_MS = 100  # min 100ms
 
+# Chu kỳ chụp
+ACTIVE_DURATION_SEC = 1 * 60  # Chụp trong 1 phút
+PAUSE_DURATION_SEC = 5 * 60   # Nghỉ 5 phút
+
 
 class SubHandler:
     def __init__(self, loop: asyncio.AbstractEventLoop):
         self.loop = loop
         self.prev_val = None
         self.lock = asyncio.Lock()
+        self.start_time = time.monotonic()
+
+    def _is_active_window(self) -> bool:
+        if PAUSE_DURATION_SEC <= 0:
+            return True
+        cycle = ACTIVE_DURATION_SEC + PAUSE_DURATION_SEC
+        elapsed_in_cycle = (time.monotonic() - self.start_time) % cycle
+        return elapsed_in_cycle < ACTIVE_DURATION_SEC
 
     async def _capture(self) -> None:
         if self.lock.locked():
@@ -32,9 +45,12 @@ class SubHandler:
     def datachange_notification(self, node, val, data):
         val_bool = bool(val)
         if val_bool and self.prev_val is False:
-            self.loop.create_task(self._capture())
             now = datetime.now().strftime("%H:%M:%S.%f")[:-3]
-            print(f"[{now}] TRIGGER -> Capturing image!")
+            if self._is_active_window():
+                self.loop.create_task(self._capture())
+                print(f"[{now}] TRIGGER -> Capturing image!")
+            else:
+                print(f"[{now}] TRIGGER -> Skipped (in pause window).")
         self.prev_val = val_bool
 
 
@@ -73,7 +89,8 @@ async def main() -> None:
         await sub.subscribe_data_change(lead_node)
 
         print(
-            f"Listening to {TARGET_TAG} (interval={SUBSCRIPTION_INTERVAL_MS}ms)..."
+            f"Listening to {TARGET_TAG} (interval={SUBSCRIPTION_INTERVAL_MS}ms, "
+            f"active={ACTIVE_DURATION_SEC}s, pause={PAUSE_DURATION_SEC}s)..."
         )
         while True:
             await asyncio.sleep(1)
