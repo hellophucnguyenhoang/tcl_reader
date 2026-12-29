@@ -10,7 +10,7 @@ OUT_DIR = Path("captures")
 
 
 @timer
-def capture_image(timeout: float = 5.0) -> Path:
+def capture_image(timeout: float = 10.0) -> Path:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     filename = (
         OUT_DIR

@@ -5,8 +5,9 @@ from datetime import datetime
 from asyncua import Client, ua
 
 from capture import capture_image
+from config import OPCUA_SERVER_IP
 
-OPCUA_URL = "opc.tcp://192.168.1.8:4840/OPCBuilder"
+OPCUA_URL = f"opc.tcp://{OPCUA_SERVER_IP}:4840/OPCBuilder"
 OPCUA_USER = "mcp_HDV"
 OPCUA_PASS = "HDV@123"
 DEVICE_NODE = "ns=2;s=Device_device-68"
@@ -15,7 +16,7 @@ SUBSCRIPTION_INTERVAL_MS = 100  # min 100ms
 
 # Chu kỳ chụp
 ACTIVE_DURATION_SEC = 1 * 60  # Chụp trong 1 phút
-PAUSE_DURATION_SEC = 5 * 60   # Nghỉ 5 phút
+PAUSE_DURATION_SEC = 5 * 60  # Nghỉ 5 phút
 
 
 class SubHandler:

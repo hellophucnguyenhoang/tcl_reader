@@ -4,13 +4,14 @@ from datetime import datetime
 from asyncua import Client, ua
 
 from capture import capture_image
-
-OPCUA_URL = "opc.tcp://192.168.1.8:4840/OPCBuilder"
-OPCUA_USER = "mcp_HDV"
-OPCUA_PASS = "HDV@123"
-DEVICE_NODE = "ns=2;s=Device_device-68"
-TARGET_TAG = "LeadTester"
-SUBSCRIPTION_INTERVAL_MS = 100
+from config import (
+    DEVICE_NODE,
+    OPCUA_PASS,
+    OPCUA_URL,
+    OPCUA_USER,
+    SUBSCRIPTION_INTERVAL_MS,
+    TARGET_TAG,
+)
 
 
 class TriggerCapture:
