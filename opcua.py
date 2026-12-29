@@ -7,26 +7,26 @@ Install:
 
 Examples:
     # 1. Connect and browse node tree (default: 3 levels from Objects)
-    python opcua_test.py opc.tcp://192.168.1.8:4840/OPCBuilder
+    python opcua.py opc.tcp://192.168.1.8:4840/OPCBuilder
 
     # 2. Browse deeper with login credentials
-    python opcua_test.py opc.tcp://192.168.1.8:4840/OPCBuilder --user mcp_HDV --password "HDV@123" --depth 5
+    python opcua.py opc.tcp://192.168.1.8:4840/OPCBuilder --user mcp_HDV --password "HDV@123" --depth 5
 
     # 3. Read a single node
-    python opcua_test.py opc.tcp://192.168.1.8:4840/OPCBuilder --read "ns=2;s=Mitsubishi TCPIP/A04/LeadTester"
+    python opcua.py opc.tcp://192.168.1.8:4840/OPCBuilder --read "ns=2;s=Mitsubishi TCPIP/A04/LeadTester"
 
     # 4. Write a value to a node (auto-casts to the node's current data type)
-    python opcua_test.py opc.tcp://192.168.1.8:4840/OPCBuilder --write "ns=2;s=Channel1.Device1.Tag1" --value 123
+    python opcua.py opc.tcp://192.168.1.8:4840/OPCBuilder --write "ns=2;s=Channel1.Device1.Tag1" --value 123
 
     # 5. Subscribe to real-time changes (one or more nodes)
-    python opcua_test.py opc.tcp://192.168.1.8:4840/OPCBuilder --sub "ns=2;s=Mitsubishi TCPIP/A04/LeadTester" --interval 100
+    python opcua.py opc.tcp://192.168.1.8:4840/OPCBuilder --sub "ns=2;s=Mitsubishi TCPIP/A04/LeadTester" --interval 100
 
     # 6. Print a formatted tag table for a device/folder (add --watch N to auto-refresh)
-    python opcua_test.py opc.tcp://192.168.1.8:4840/OPCBuilder --table "ns=2;s=Device_device-68"
-    python opcua_test.py opc.tcp://192.168.1.8:4840/OPCBuilder --table "ns=2;s=Device_device-68" --watch 2
+    python opcua.py opc.tcp://192.168.1.8:4840/OPCBuilder --table "ns=2;s=Device_device-68"
+    python opcua.py opc.tcp://192.168.1.8:4840/OPCBuilder --table "ns=2;s=Device_device-68" --watch 2
 
     # 7. Quiet mode: print only values of direct child tags inside a folder
-    python opcua_test.py opc.tcp://192.168.1.8:4840/OPCBuilder --values "ns=2;s=Device_device-68"
+    python opcua.py opc.tcp://192.168.1.8:4840/OPCBuilder --values "ns=2;s=Device_device-68"
 """
 
 import argparse
