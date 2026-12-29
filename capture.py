@@ -6,12 +6,13 @@ from config import ESP32_IP
 from utils import timer
 
 CAPTURE_URL = f"http://{ESP32_IP}/capture"
+
 OUT_DIR = Path("captures")
+OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 
 @timer
-def capture_image(timeout: float = 10.0) -> Path:
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
+def capture_image(timeout: float = 60.0) -> Path:
     filename = (
         OUT_DIR
         / f"esp32_{datetime.now().strftime('%Y%m%d_%H%M%S_%f')[:-3]}.jpg"
@@ -20,8 +21,8 @@ def capture_image(timeout: float = 10.0) -> Path:
     with urllib.request.urlopen(CAPTURE_URL, timeout=timeout) as resp:
         data = resp.read()
 
-    if not data.startswith(b"\xff\xd8"):
-        raise ValueError("Response is not a valid JPEG image.")
+    if not (data.startswith(b"\xff\xd8") and data.endswith(b"\xff\xd9")):
+        raise ValueError("Incomplete or invalid JPEG image received.")
 
     filename.write_bytes(data)
     print(f"Saved {filename} ({len(data)} bytes)")
@@ -29,4 +30,4 @@ def capture_image(timeout: float = 10.0) -> Path:
 
 
 if __name__ == "__main__":
-    capture_image()
+    capture_image(timeout=60.0)
