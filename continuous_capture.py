@@ -5,6 +5,7 @@ from asyncua import Client, ua
 
 from capture import capture_image
 from config import (
+    CAPTURE_DELAY_SEC,
     DEVICE_NODE,
     OPCUA_PASS,
     OPCUA_URL,
@@ -15,9 +16,10 @@ from config import (
 
 
 class TriggerCapture:
-    def __init__(self):
+    def __init__(self, delay_sec: float = CAPTURE_DELAY_SEC):
         self.prev_val = None
         self.lock = asyncio.Lock()
+        self.delay_sec = delay_sec
 
     async def _capture(self):
         if self.lock.locked():
@@ -26,6 +28,12 @@ class TriggerCapture:
 
         async with self.lock:
             try:
+                if self.delay_sec > 0:
+                    await asyncio.sleep(self.delay_sec)
+
+                capture_time = datetime.now().strftime("%H:%M:%S.%f")[:-3]
+                print(f"[{capture_time}] Capturing image now!")
+
                 await asyncio.to_thread(capture_image)
             except Exception as e:
                 print(f"  [ERROR] Capture failed: {e}")
@@ -35,8 +43,10 @@ class TriggerCapture:
 
         if val_bool and self.prev_val is False:
             now = datetime.now().strftime("%H:%M:%S.%f")[:-3]
+            print(
+                f"[{now}] TRIGGER -> Waiting {self.delay_sec}s before capture..."
+            )
             asyncio.get_running_loop().create_task(self._capture())
-            print(f"[{now}] TRIGGER -> Capturing image!")
 
         self.prev_val = val_bool
 
@@ -71,7 +81,8 @@ async def run_continuous_capture():
         handler.prev_val = init_val
 
         subscription = await client.create_subscription(
-            SUBSCRIPTION_INTERVAL_MS, handler
+            SUBSCRIPTION_INTERVAL_MS,
+            handler,
         )
         await subscription.subscribe_data_change(lead_node)
 

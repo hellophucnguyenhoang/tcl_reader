@@ -1,9 +1,7 @@
 import asyncio
 
+from config import ACTIVE_DURATION_SEC, PAUSE_DURATION_SEC
 from continuous_capture import run_continuous_capture
-
-ACTIVE_DURATION_SEC = 1 * 60  # Capture for 1 minute
-PAUSE_DURATION_SEC = 5 * 60  # Wait for 5 minutes
 
 
 async def main():
